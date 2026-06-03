@@ -1,0 +1,13 @@
+# EuroNation Speech AI - Training Pipeline Requirements
+# These are the same as backend requirements but listed here for convenience
+
+tensorflow==2.15.0
+librosa==0.10.1
+numpy==1.24.3
+scikit-learn==1.3.2
+scipy==1.11.4
+matplotlib==3.8.2
+seaborn==0.13.1
+soundfile==0.12.1
+pandas==2.1.4
+tqdm
