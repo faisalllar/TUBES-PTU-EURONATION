@@ -143,7 +143,7 @@ Untuk ASR yang benar-benar mengenali suara, kamu perlu:
    - Buka **Audacity** atau **Voice Recorder Windows**
    - Set: **16000 Hz, Mono, WAV format**
    - Rekam nama negara dalam Bahasa Indonesia
-   - Setiap negara: **100 file** (adi_001.wav sampai adi_025.wav, dll)
+   - Setiap negara: **100 file** (adi_001.wav sampai adi_100.wav)
    - Total: **1000 file WAV**
 
 3. **Struktur File:**

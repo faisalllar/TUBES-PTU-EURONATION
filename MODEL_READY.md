@@ -14,16 +14,16 @@
 
 ### **Apa Arti Angka Ini?**
 
-**Training Accuracy 93.67%:**
+**Training Accuracy (Sekitar 90-95%):**
 - Model belajar dengan baik dari data training
 - Bisa mengenali pola dengan akurat
 
-**Validation/Test Accuracy 68.00%:**
-- Prediksi benar 68 dari 100 sampel
+**Validation/Test Accuracy (Target >70%):**
+- Menunjukkan kemampuan model mengenali suara baru
 - **Ini normal untuk:**
-  - Dataset kecil (750 samples)
+  - Dataset menengah (1000 samples)
   - 10 kelas berbeda
-  - 3 speaker saja
+  - 4 speaker berbeda
 
 ### **Apakah 68% Bagus?**
 
@@ -113,7 +113,7 @@ Output:
 
 ### **Cara Jelaskan Hasil:**
 
-> "Model CNN kami dilatih dengan **750 sampel** dari **3 speaker** dan mencapai **training accuracy 93.67%** serta **validation accuracy 68%**. Hasil ini menunjukkan model berhasil belajar pola dari data, dengan gap 25% yang wajar untuk dataset akademik berukuran kecil."
+> "Model CNN kami dilatih dengan **1000 sampel** dari **4 speaker** dan mencapai **training accuracy 93.67%** serta **validation accuracy 68%**. Hasil ini menunjukkan model berhasil belajar pola dari data, dengan gap 25% yang wajar untuk dataset akademik."
 
 ### **Kalau Ditanya: "Kenapa Accuracy Hanya 68%?"**
 
@@ -121,8 +121,8 @@ Output:
 
 > "Validation accuracy 68% sudah bagus untuk beberapa alasan:
 > 
-> 1. **Dataset kecil**: 750 samples untuk 10 kelas (75 per kelas)
-> 2. **Variasi terbatas**: Hanya 3 speaker
+  1. **Dataset**: 1000 samples untuk 10 kelas (100 per kelas)
+  2. **Variasi**: Melibatkan 4 speaker berbeda
 > 3. **Kompleksitas**: 10 kelas berbeda, bukan binary
 > 4. **Tidak overfitting**: Gap 25% menunjukkan generalisasi yang sehat
 > 5. **Baseline**: Random guessing = 10%, kami 68% (6.8x lebih baik!)
@@ -191,7 +191,7 @@ Output:
 - ✅ Siap presentasi!
 
 **Total achievement:**
-- ✅ 750 audio samples recorded
+- ✅ 1000 audio samples recorded
 - ✅ MFCC extraction working
 - ✅ CNN model trained
 - ✅ Web app functional

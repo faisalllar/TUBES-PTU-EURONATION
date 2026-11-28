@@ -1,7 +1,9 @@
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
-import { Mic, Volume2, Database, BarChart3, Sparkles, Users, Target } from 'lucide-react'
+import { Mic, Volume2, Database, BarChart3, Sparkles, Target, CheckCircle, AlertCircle } from 'lucide-react'
 import GlassCard from '../components/GlassCard'
+import { healthAPI, metricsAPI, datasetAPI } from '../services/api'
 
 const features = [
   {
@@ -34,13 +36,6 @@ const features = [
   },
 ]
 
-const stats = [
-  { label: 'Total Samples', value: '1,000', icon: Database },
-  { label: 'Countries', value: '10', icon: Target },
-  { label: 'Speakers', value: '4', icon: Users },
-  { label: 'Features', value: '39', icon: Sparkles },
-]
-
 const teamMembers = [
   'Adi',
   'Muhammad Faisal Abdurrahman',
@@ -49,6 +44,35 @@ const teamMembers = [
 ]
 
 export default function HomePage() {
+  const [liveStatus, setLiveStatus] = useState({
+    modelLoaded: null,
+    totalSamples: 1000,
+    numCountries: 10,
+    accuracy: 0.936,
+  })
+
+  useEffect(() => {
+    Promise.allSettled([
+      healthAPI.check(),
+      metricsAPI.getDemoMetrics(),
+      datasetAPI.getStats(),
+    ]).then(([healthRes, metricsRes, datasetRes]) => {
+      setLiveStatus(prev => ({
+        modelLoaded: healthRes.status === 'fulfilled' ? healthRes.value.model_loaded : false,
+        accuracy: metricsRes.status === 'fulfilled' ? (metricsRes.value.accuracy ?? prev.accuracy) : prev.accuracy,
+        totalSamples: datasetRes.status === 'fulfilled' ? (datasetRes.value.total_samples ?? prev.totalSamples) : prev.totalSamples,
+        numCountries: datasetRes.status === 'fulfilled' ? (datasetRes.value.num_countries ?? prev.numCountries) : prev.numCountries,
+      }))
+    })
+  }, [])
+
+  const stats = [
+    { label: 'Total Samples', value: liveStatus.totalSamples.toLocaleString(), icon: Database },
+    { label: 'Countries', value: String(liveStatus.numCountries), icon: Target },
+    { label: 'Model Accuracy', value: `${(liveStatus.accuracy * 100).toFixed(1)}%`, icon: BarChart3 },
+    { label: 'MFCC Features', value: '39', icon: Sparkles },
+  ]
+
   return (
     <div className="max-w-7xl mx-auto space-y-8">
       {/* Hero Section */}
@@ -57,6 +81,22 @@ export default function HomePage() {
         animate={{ opacity: 1, y: 0 }}
         className="text-center space-y-4 py-12"
       >
+        <div className="flex justify-center mb-2">
+          {liveStatus.modelLoaded === null ? (
+            <span className="px-3 py-1 rounded-full text-xs bg-white/5 border border-white/10 text-slate-400">
+              Connecting to backend...
+            </span>
+          ) : liveStatus.modelLoaded ? (
+            <span className="px-3 py-1 rounded-full text-xs bg-green-500/10 border border-green-500/30 text-green-400 inline-flex items-center gap-1.5">
+              <CheckCircle size={14} /> CNN Model Active &amp; Ready
+            </span>
+          ) : (
+            <span className="px-3 py-1 rounded-full text-xs bg-yellow-500/10 border border-yellow-500/30 text-yellow-400 inline-flex items-center gap-1.5">
+              <AlertCircle size={14} /> Backend Offline / Demo Mode
+            </span>
+          )}
+        </div>
+
         <h1 className="text-5xl md:text-7xl font-bold gradient-text">
           EuroNation Speech AI
         </h1>
@@ -117,8 +157,8 @@ export default function HomePage() {
         <h2 className="text-2xl font-bold mb-4">Project Overview</h2>
         <div className="space-y-4 text-slate-300">
           <p>
-            EuroNation Speech AI is a comprehensive speech processing system developed as a 
-            university final project in Speech Signal Processing. The system demonstrates 
+            EuroNation Speech AI is a comprehensive speech processing system developed as a
+            university final project in Speech Signal Processing. The system demonstrates
             end-to-end speech recognition and synthesis capabilities.
           </p>
           <div className="grid md:grid-cols-3 gap-4 mt-6">

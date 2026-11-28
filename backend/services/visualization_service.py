@@ -3,6 +3,7 @@ Visualization Service
 Generates audio visualizations: waveform, spectrogram, mel spectrogram, MFCC
 """
 
+import os
 import numpy as np
 import librosa
 import librosa.display
@@ -10,6 +11,46 @@ from typing import Dict
 
 class VisualizationService:
     """Audio Visualization Service"""
+    
+    def _convert_webm_to_wav(self, webm_path: str) -> str:
+        """
+        Convert WebM audio to WAV format using pydub
+        
+        Args:
+            webm_path: Path to WebM file
+            
+        Returns:
+            Path to converted WAV file
+        """
+        from pydub import AudioSegment
+        
+        # Create temporary WAV file
+        wav_path = webm_path.replace('.webm', '_converted.wav')
+        
+        try:
+            # Load WebM and export as WAV
+            audio = AudioSegment.from_file(webm_path, format="webm")
+            audio = audio.set_frame_rate(16000).set_channels(1)  # 16kHz mono
+            audio.export(wav_path, format="wav")
+            print(f"✓ Converted WebM to WAV: {wav_path}")
+            return wav_path
+        except Exception as e:
+            print(f"❌ Error converting WebM to WAV: {e}")
+            # Try alternative: ffmpeg direct
+            import subprocess
+            try:
+                subprocess.run([
+                    'ffmpeg', '-i', webm_path,
+                    '-ar', '16000',  # 16kHz
+                    '-ac', '1',       # mono
+                    '-y',             # overwrite
+                    wav_path
+                ], check=True, capture_output=True)
+                print(f"✓ Converted WebM to WAV using ffmpeg: {wav_path}")
+                return wav_path
+            except Exception as e2:
+                print(f"❌ FFmpeg conversion also failed: {e2}")
+                raise Exception(f"Cannot convert WebM to WAV. Install ffmpeg: {e}")
     
     def generate_visualizations(self, audio_path: str) -> Dict:
         """
@@ -21,8 +62,21 @@ class VisualizationService:
         Returns:
             Dictionary with visualization data
         """
-        # Load audio
-        y, sr = librosa.load(audio_path, sr=16000)
+        # Convert WebM to WAV if needed
+        converted_wav = None
+        if audio_path.endswith('.webm'):
+            converted_wav = self._convert_webm_to_wav(audio_path)
+            audio_path = converted_wav
+        
+        try:
+            # Load audio
+            y, sr = librosa.load(audio_path, sr=16000)
+        finally:
+            if converted_wav and os.path.exists(converted_wav):
+                try:
+                    os.remove(converted_wav)
+                except OSError:
+                    pass
         
         # 1. Waveform
         waveform = self._generate_waveform(y, sr)

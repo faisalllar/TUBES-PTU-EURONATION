@@ -8,7 +8,7 @@ export default function PredictionChart({ data }) {
 
   const chartData = data.map(item => ({
     name: item.label,
-    score: (item.score * 100).toFixed(2),
+    score: Number((item.score * 100).toFixed(2)),
     fill: getCountryColor(item.label)
   }))
 

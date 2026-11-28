@@ -9,6 +9,22 @@ const api = axios.create({
   },
 })
 
+// Global error interceptor — re-throws a clean Error with the server message
+api.interceptors.response.use(
+  (res) => res,
+  (err) => {
+    const detail = err.response?.data?.detail
+    const status = err.response?.status
+    if (detail) {
+      return Promise.reject(new Error(`[${status}] ${detail}`))
+    }
+    if (!err.response) {
+      return Promise.reject(new Error('Cannot connect to server. Make sure backend is running on port 8000.'))
+    }
+    return Promise.reject(err)
+  }
+)
+
 export const asrAPI = {
   predict: async (audioFile) => {
     const formData = new FormData()
@@ -63,6 +79,13 @@ export const healthAPI = {
 export const metricsAPI = {
   getDemoMetrics: async () => {
     const response = await api.get('/api/demo/metrics')
+    return response.data
+  },
+}
+
+export const datasetAPI = {
+  getStats: async () => {
+    const response = await api.get('/api/dataset/stats')
     return response.data
   },
 }

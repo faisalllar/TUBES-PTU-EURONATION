@@ -11,9 +11,10 @@ export default function MFCCVisualization({ data }) {
   const flatData = displayData.flat()
   const min = Math.min(...flatData)
   const max = Math.max(...flatData)
+  const range = max - min || 1
 
   const normalize = (value) => {
-    return ((value - min) / (max - min)) * 255
+    return ((value - min) / range) * 255
   }
 
   const getColor = (value) => {
